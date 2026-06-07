@@ -1,4 +1,5 @@
 import {
+  effectiveGithubScheme,
   githubCssVars,
   isGithubThemeId,
   resolveGithubThemeForScheme,
@@ -62,16 +63,8 @@ const normalizeThemeHeadingSize = (value: number | undefined, fallback: string, 
 // adaptive GitHub theme can pick its light/dark palette without re-reading it.
 let currentColorScheme: ColorScheme = 'dark';
 
-const effectiveGithubScheme = (themeId: string | undefined): ColorScheme => {
-  const normalized = typeof themeId === 'string' ? themeId.trim().toLowerCase() : '';
-  if (normalized === 'github-light') {
-    return 'light';
-  }
-  if (normalized === 'github-dark') {
-    return 'dark';
-  }
-  return currentColorScheme;
-};
+const schemeForGithubTheme = (themeId: string | undefined): ColorScheme =>
+  effectiveGithubScheme(themeId, currentColorScheme);
 
 // Every CSS variable the GitHub theme may set, used to clear overrides cleanly
 // when switching to a non-GitHub theme.
@@ -91,7 +84,7 @@ const applyGithubThemeStyling = (themeId: string | undefined): void => {
     }
     return;
   }
-  const scheme = effectiveGithubScheme(themeId);
+  const scheme = schemeForGithubTheme(themeId);
   root.classList.toggle('meo-scheme-light', scheme === 'light');
   root.classList.toggle('meo-scheme-dark', scheme === 'dark');
   for (const [name, value] of Object.entries(githubCssVars(scheme))) {
@@ -116,7 +109,7 @@ export const applyThemeSettings = (theme?: ThemeSettings, colorScheme?: ColorSch
   // For GitHub themes, swap to the palette matching the effective color scheme so
   // the adaptive `github` entry follows the active VS Code theme kind.
   if (isGithubThemeId(resolvedTheme.id)) {
-    const scheme = effectiveGithubScheme(resolvedTheme.id);
+    const scheme = schemeForGithubTheme(resolvedTheme.id);
     const githubTheme = resolveGithubThemeForScheme(resolvedTheme.id, scheme);
     resolvedTheme = { ...githubTheme, fonts: resolvedTheme.fonts };
   }

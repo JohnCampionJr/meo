@@ -144,11 +144,11 @@ function findThemeContribution(themeLabelOrId: string): { path: string; uiTheme:
   return undefined;
 }
 
-export function getActiveVscodeRawTheme(): RawVscodeTheme | null {
-  const themeLabel = vscode.workspace.getConfiguration('workbench').get<string>('colorTheme');
-  if (!themeLabel) {
-    return null;
-  }
+function uiThemeToType(uiTheme: string): 'light' | 'dark' {
+  return uiTheme === 'vs' || uiTheme === 'hc-light' ? 'light' : 'dark';
+}
+
+function loadVscodeRawThemeByLabel(themeLabel: string): RawVscodeTheme | null {
   const found = findThemeContribution(themeLabel);
   if (!found) {
     return null;
@@ -157,6 +157,81 @@ export function getActiveVscodeRawTheme(): RawVscodeTheme | null {
   if (!merged.tokenColors.length && !Object.keys(merged.colors).length) {
     return null;
   }
-  const type = found.uiTheme === 'vs' || found.uiTheme === 'hc-light' ? 'light' : 'dark';
-  return { name: themeLabel, type, colors: merged.colors, tokenColors: merged.tokenColors };
+  return { name: themeLabel, type: uiThemeToType(found.uiTheme), colors: merged.colors, tokenColors: merged.tokenColors };
+}
+
+export function getActiveVscodeRawTheme(): RawVscodeTheme | null {
+  const themeLabel = vscode.workspace.getConfiguration('workbench').get<string>('colorTheme');
+  if (!themeLabel) {
+    return null;
+  }
+  return loadVscodeRawThemeByLabel(themeLabel);
+}
+
+// Built-in VS Code themes to fall back to when no preferred theme of the wanted
+// scheme is configured (covers modern and classic default theme labels).
+const LIGHT_THEME_FALLBACKS = [
+  'Default Light Modern',
+  'Light Modern',
+  'Default Light+',
+  'Light+ (default light)',
+  'Visual Studio Light'
+];
+const DARK_THEME_FALLBACKS = [
+  'Default Dark Modern',
+  'Dark Modern',
+  'Default Dark+',
+  'Dark+ (default dark)',
+  'Visual Studio Dark'
+];
+
+// Finds any installed theme whose uiTheme matches the requested scheme — a last
+// resort so we always have something readable to highlight with.
+function findAnyThemeOfScheme(scheme: 'light' | 'dark'): RawVscodeTheme | null {
+  for (const extension of vscode.extensions.all) {
+    const contributedThemes = extension.packageJSON?.contributes?.themes;
+    if (!Array.isArray(contributedThemes)) {
+      continue;
+    }
+    for (const contributed of contributedThemes) {
+      const uiTheme = typeof contributed?.uiTheme === 'string' ? contributed.uiTheme : 'vs-dark';
+      if (uiThemeToType(uiTheme) !== scheme) {
+        continue;
+      }
+      const label = contributed?.label ?? contributed?.id;
+      const theme = typeof label === 'string' ? loadVscodeRawThemeByLabel(label) : null;
+      if (theme) {
+        return theme;
+      }
+    }
+  }
+  return null;
+}
+
+// Returns a VS Code theme of the requested light/dark scheme. Prefers the active
+// theme when it already matches, then the user's preferred light/dark theme,
+// then built-in defaults, then any installed theme of that scheme.
+export function getVscodeRawThemeForScheme(scheme: 'light' | 'dark'): RawVscodeTheme | null {
+  const active = getActiveVscodeRawTheme();
+  if (active && active.type === scheme) {
+    return active;
+  }
+
+  const workbench = vscode.workspace.getConfiguration('workbench');
+  const preferred = scheme === 'light'
+    ? workbench.get<string>('preferredLightColorTheme')
+    : workbench.get<string>('preferredDarkColorTheme');
+
+  const candidates = [preferred, ...(scheme === 'light' ? LIGHT_THEME_FALLBACKS : DARK_THEME_FALLBACKS)];
+  for (const label of candidates) {
+    if (!label) {
+      continue;
+    }
+    const theme = loadVscodeRawThemeByLabel(label);
+    if (theme && theme.type === scheme) {
+      return theme;
+    }
+  }
+
+  return findAnyThemeOfScheme(scheme) ?? active;
 }

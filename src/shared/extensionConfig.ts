@@ -1,12 +1,14 @@
 import * as vscode from 'vscode';
 import {
   defaultThemeSettings,
+  effectiveGithubScheme,
+  isGithubThemeId,
   resolveTheme,
   serializeThemeSettings,
   type ThemeSettings,
   validateThemePayload
 } from './themeDefaults';
-import { getActiveVscodeRawTheme, type RawVscodeTheme } from './vscodeTheme';
+import { getActiveVscodeRawTheme, getVscodeRawThemeForScheme, type RawVscodeTheme } from './vscodeTheme';
 
 export const EXTENSION_CONFIG_SECTION = 'markdownEditorOptimized';
 export const LINE_NUMBERS_SETTING_KEY = 'lineNumbers.visible';
@@ -83,7 +85,19 @@ export function getUseVscodeThemeForCodeBlocks(): boolean {
 }
 
 export function getCodeBlockVscodeTheme(): RawVscodeTheme | null {
-  return getUseVscodeThemeForCodeBlocks() ? getActiveVscodeRawTheme() : null;
+  if (!getUseVscodeThemeForCodeBlocks()) {
+    return null;
+  }
+  // When a GitHub theme is active, highlight code blocks with a VS Code theme of
+  // the matching scheme so a forced GitHub Light page gets light code blocks even
+  // if the active VS Code theme is dark (and vice versa). The adaptive `github`
+  // follows VS Code's scheme, so this resolves to the active theme.
+  const themeId = getThemeSettings().id;
+  if (isGithubThemeId(themeId)) {
+    const scheme = effectiveGithubScheme(themeId, getColorSchemeKind());
+    return getVscodeRawThemeForScheme(scheme);
+  }
+  return getActiveVscodeRawTheme();
 }
 
 export function getRememberPositionLines(): number {

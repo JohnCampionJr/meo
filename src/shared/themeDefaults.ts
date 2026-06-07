@@ -490,6 +490,19 @@ const githubThemeIds = new Set<string>(['github', 'github-light', 'github-dark']
 export const isGithubThemeId = (id: string | undefined): boolean =>
   typeof id === 'string' && githubThemeIds.has(id.trim().toLowerCase());
 
+// Resolves the color scheme a GitHub theme renders in: the forced variants pin
+// light/dark, while the adaptive `github` follows the active VS Code scheme.
+export const effectiveGithubScheme = (id: string | undefined, vscodeScheme: ColorScheme): ColorScheme => {
+  const normalized = typeof id === 'string' ? id.trim().toLowerCase() : '';
+  if (normalized === 'github-light') {
+    return 'light';
+  }
+  if (normalized === 'github-dark') {
+    return 'dark';
+  }
+  return vscodeScheme;
+};
+
 // Returns the GitHub theme whose palette matches the effective color scheme.
 // `github` and `github-dark`/`github-light` all map through here so structural
 // styling can rely on a single resolved palette.
