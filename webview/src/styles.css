@@ -2589,3 +2589,76 @@ body {
 .cm-editor.meo-mode-live .cm-line.meo-md-alert .meo-md-alert-label-active {
   color: var(--meo-color-base05) !important;
 }
+
+/* ── GitHub markdown styling ───────────────────────────────────────────────
+   Active when the GitHub theme is selected. The webview sets `meo-theme-github`
+   on <html> and applies the GitHub surface variables inline (see githubCssVars
+   in themeDefaults.ts — the single source of truth). Structural rules below use
+   the meo palette directly: base03 = border, base02 = muted, base05 = link.
+   Code blocks and inline code are intentionally left untouched. */
+
+/* Headings: GitHub puts a bottom rule under h1/h2. Sizes come from theme fonts. */
+.meo-theme-github .cm-editor .meo-md-h1,
+.meo-theme-github .cm-editor .meo-md-h2 {
+  border-bottom: 1px solid var(--meo-color-base03);
+}
+
+/* Strong text is foreground-colored on GitHub, not an accent color. */
+.meo-theme-github .cm-editor .meo-md-strong {
+  color: var(--meo-foreground);
+  font-weight: 600;
+}
+
+/* Links: GitHub blue (base05), underlined only on hover. */
+.meo-theme-github .cm-editor .meo-md-link {
+  color: var(--meo-color-base05);
+  text-decoration: none;
+  text-decoration-color: var(--meo-color-base05);
+}
+
+.meo-theme-github .cm-editor .meo-md-link:hover {
+  text-decoration: underline;
+}
+
+/* Links rendered inside table cell previews have their own color rule; match the
+   GitHub link color with higher specificity so they stay blue like other links. */
+.meo-theme-github .cm-editor .meo-md-html-table-cell-preview .meo-md-link {
+  color: var(--meo-color-base05);
+}
+
+/* Inline code that is part of a link takes the link color, like GitHub
+   (e.g. [`code`](url)). Without this the monospace token paints it gray.
+   !important beats the syntax-token color; both nestings are covered. */
+.meo-theme-github .cm-editor .meo-md-link .meo-md-inline-code,
+.meo-theme-github .cm-editor .meo-md-link .meo-md-inline-code *,
+.meo-theme-github .cm-editor .meo-md-inline-code .meo-md-link,
+.meo-theme-github .cm-editor .meo-md-inline-code .meo-md-link * {
+  color: var(--meo-color-base05) !important;
+  -webkit-text-fill-color: var(--meo-color-base05) !important;
+}
+
+/* Blockquotes: muted gray text with a thicker gray bar. */
+.meo-theme-github .cm-editor .meo-md-quote {
+  border-left: 0.25em solid var(--meo-color-base03);
+  color: var(--meo-color-base02);
+}
+
+/* Horizontal rule uses the GitHub border tone. */
+.meo-theme-github .cm-editor .meo-md-hr::after {
+  background: var(--meo-color-base03);
+}
+
+/* Tables: GitHub borders, header fill, and zebra-striped rows. */
+.meo-theme-github .cm-editor .meo-md-html-table th,
+.meo-theme-github .cm-editor .meo-md-html-table td {
+  border-color: var(--meo-color-base03);
+}
+
+.meo-theme-github .cm-editor .meo-md-html-table th {
+  background-color: var(--meo-gh-table-header);
+  font-weight: 600;
+}
+
+.meo-theme-github .cm-editor .meo-md-html-table tr:nth-child(2n) td {
+  background-color: var(--meo-gh-table-stripe);
+}

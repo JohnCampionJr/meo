@@ -419,6 +419,140 @@ const createThemeFromColors = (params: {
   };
 };
 
+// GitHub markdown palettes. These approximate GitHub's prose colors so the
+// rendered markdown (headings, links, blockquotes, tables) matches GitHub.
+// Code-block syntax colors are intentionally secondary: when the
+// `codeBlocks.useVscodeTheme` setting is on, code blocks use the active VS Code
+// theme instead of these tokens.
+export const githubLightColors: ThemeColors = {
+  base01: '#1f2328',
+  base02: '#59636e',
+  base03: '#d1d9e0',
+  base04: '#cf222e',
+  base05: '#0969da',
+  base06: '#6639ba',
+  base07: '#1f2328',
+  base08: '#0a3069',
+  base09: '#0550ae'
+};
+
+export const githubDarkColors: ThemeColors = {
+  base01: '#e6edf3',
+  base02: '#9198a1',
+  base03: '#3d444d',
+  base04: '#ff7b72',
+  base05: '#4493f8',
+  base06: '#d2a8ff',
+  base07: '#e6edf3',
+  base08: '#a5d6ff',
+  base09: '#79c0ff'
+};
+
+// GitHub renders prose in a proportional system font and code in monospace.
+// Live-mode code blocks/inline code force `--meo-font-source`, so the monospace
+// look survives this proportional `liveFont`.
+const githubFonts: Partial<ThemeFonts> = {
+  liveFont: '-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif',
+  h1FontSize: 2,
+  h2FontSize: 1.5,
+  h3FontSize: 1.25,
+  h4FontSize: 1,
+  h5FontSize: 0.875,
+  h6FontSize: 0.85
+};
+
+const createGithubTheme = (id: string, name: string, colors: ThemeColors): ThemeSettings =>
+  createThemeFromColors({
+    id,
+    name,
+    colors,
+    syntaxTokenPaletteOverrides: {
+      // GitHub renders headings in the foreground color, not an accent.
+      heading: 'base01',
+      string: 'base08',
+      number: 'base09',
+      constant: 'base09',
+      bool: 'base09'
+    },
+    fonts: githubFonts
+  });
+
+export const githubLightTheme = createGithubTheme('github-light', 'GitHub Light', githubLightColors);
+export const githubDarkTheme = createGithubTheme('github-dark', 'GitHub Dark', githubDarkColors);
+// Adaptive entry: stored colors fall back to the dark palette, but the webview
+// swaps to the light/dark palette based on the active VS Code theme kind.
+export const githubAdaptiveTheme: ThemeSettings = { ...githubDarkTheme, id: 'github', name: 'GitHub' };
+
+export type ColorScheme = 'light' | 'dark';
+
+const githubThemeIds = new Set<string>(['github', 'github-light', 'github-dark']);
+
+export const isGithubThemeId = (id: string | undefined): boolean =>
+  typeof id === 'string' && githubThemeIds.has(id.trim().toLowerCase());
+
+// Returns the GitHub theme whose palette matches the effective color scheme.
+// `github` and `github-dark`/`github-light` all map through here so structural
+// styling can rely on a single resolved palette.
+export const resolveGithubThemeForScheme = (id: string | undefined, scheme: ColorScheme): ThemeSettings => {
+  const normalized = typeof id === 'string' ? id.trim().toLowerCase() : '';
+  if (normalized === 'github-light') {
+    return githubLightTheme;
+  }
+  if (normalized === 'github-dark') {
+    return githubDarkTheme;
+  }
+  return scheme === 'light' ? githubLightTheme : githubDarkTheme;
+};
+
+// GitHub surface colors that meo's theme palette can't express (the editor
+// canvas, code/panel backgrounds, selection, and table fills). Border, muted
+// text, and link colors are NOT here because they already exist in the palette
+// (base03, base02, base05) and the structural CSS references those directly.
+type GithubSurfaces = {
+  editorBackground: string;
+  codeBlockBackground: string;
+  panelBackground: string;
+  selectionBackground: string;
+  tableStripe: string;
+  tableHeader: string;
+};
+
+const githubLightSurfaces: GithubSurfaces = {
+  editorBackground: '#ffffff',
+  codeBlockBackground: '#f6f8fa',
+  panelBackground: '#f6f8fa',
+  selectionBackground: 'rgba(9, 105, 218, 0.15)',
+  tableStripe: '#f6f8fa',
+  tableHeader: '#f6f8fa'
+};
+
+const githubDarkSurfaces: GithubSurfaces = {
+  editorBackground: '#0d1117',
+  codeBlockBackground: '#161b22',
+  panelBackground: '#161b22',
+  selectionBackground: 'rgba(56, 139, 253, 0.25)',
+  tableStripe: '#151b23',
+  tableHeader: '#161b22'
+};
+
+// The single source of truth for every CSS variable the GitHub theme overrides.
+// The webview applies these inline on <html> so they win over VS Code's own
+// `--vscode-*` values, and removes them when a non-GitHub theme is selected.
+export const githubCssVars = (scheme: ColorScheme): Record<string, string> => {
+  const colors = scheme === 'light' ? githubLightColors : githubDarkColors;
+  const surfaces = scheme === 'light' ? githubLightSurfaces : githubDarkSurfaces;
+  return {
+    '--vscode-editor-background': surfaces.editorBackground,
+    '--vscode-editor-foreground': colors.base01,
+    '--vscode-textCodeBlock-background': surfaces.codeBlockBackground,
+    '--vscode-sideBar-background': surfaces.panelBackground,
+    '--vscode-editorWidget-background': surfaces.panelBackground,
+    '--vscode-editor-selectionBackground': surfaces.selectionBackground,
+    '--meo-gh-table-stripe': surfaces.tableStripe,
+    '--meo-gh-table-header': surfaces.tableHeader
+  };
+};
+
 export const themePresets: readonly ThemeSettings[] = [
   createThemeFromColors({
     id: 'one-monokai',
@@ -529,20 +663,9 @@ export const themePresets: readonly ThemeSettings[] = [
       base09: '#9ece6a'
     }
   }),
-  createThemeFromColors({
-    id: 'github-dark',
-    name: 'GitHub Dark',
-    colors: {
-      base02: '#8b949e',
-      base03: '#30363d',
-      base04: '#ff7b72',
-      base05: '#79c0ff',
-      base06: '#56d4dd',
-      base07: '#d29922',
-      base08: '#d2a8ff',
-      base09: '#56d364'
-    }
-  })
+  githubAdaptiveTheme,
+  githubLightTheme,
+  githubDarkTheme
 ] as const;
 
 export const defaultThemeSettings: ThemeSettings = themePresets[0] as ThemeSettings;

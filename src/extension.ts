@@ -39,6 +39,7 @@ import {
   CODE_BLOCKS_VSCODE_THEME_SETTING_KEY,
   getUseVscodeThemeForCodeBlocks,
   getCodeBlockVscodeTheme,
+  getColorSchemeKind,
   syncEditorAssociations,
   type ExportHtmlImageMode,
   getExportHtmlImageMode,
@@ -550,7 +551,7 @@ class MarkdownWebviewProvider implements vscode.CustomTextEditorProvider {
     if (
       event.affectsConfiguration(`${EXTENSION_CONFIG_SECTION}.theme`)
     ) {
-      this.broadcast({ type: 'themeChanged', theme: getThemeSettings(), codeTheme: getCodeBlockVscodeTheme() });
+      this.broadcast({ type: 'themeChanged', theme: getThemeSettings(), colorSchemeKind: getColorSchemeKind(), codeTheme: getCodeBlockVscodeTheme() });
     }
 
     if (event.affectsConfiguration(`${EXTENSION_CONFIG_SECTION}.${CODE_BLOCKS_VSCODE_THEME_SETTING_KEY}`)) {
@@ -563,7 +564,7 @@ class MarkdownWebviewProvider implements vscode.CustomTextEditorProvider {
   }
 
   notifyThemeChanged(): void {
-    this.broadcast({ type: 'themeChanged', theme: getThemeSettings(), codeTheme: getCodeBlockVscodeTheme() });
+    this.broadcast({ type: 'themeChanged', theme: getThemeSettings(), colorSchemeKind: getColorSchemeKind(), codeTheme: getCodeBlockVscodeTheme() });
   }
 
   async toggleActiveEditorMode(): Promise<void> {

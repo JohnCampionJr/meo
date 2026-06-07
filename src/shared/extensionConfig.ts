@@ -28,6 +28,14 @@ export const MARKDOWN_FILE_EXTENSIONS = ['.md', '.markdown', '.mdx', '.mdc'] as 
 
 export type OutlinePosition = 'left' | 'right';
 export type ExportHtmlImageMode = 'embedded' | 'linked';
+export type ColorSchemeKind = 'light' | 'dark';
+
+export function getColorSchemeKind(): ColorSchemeKind {
+  const kind = vscode.window.activeColorTheme.kind;
+  return kind === vscode.ColorThemeKind.Light || kind === vscode.ColorThemeKind.HighContrastLight
+    ? 'light'
+    : 'dark';
+}
 
 export function getThemeSettings(): ThemeSettings {
   const config = vscode.workspace.getConfiguration(EXTENSION_CONFIG_SECTION);

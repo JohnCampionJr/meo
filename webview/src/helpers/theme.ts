@@ -1,6 +1,10 @@
 import {
+  githubCssVars,
+  isGithubThemeId,
+  resolveGithubThemeForScheme,
   resolveTheme,
   SYNTAX_TAG_SPECS,
+  type ColorScheme,
   type ThemeSettings,
   themeColorKeys
 } from '../../../src/shared/themeDefaults';
@@ -54,7 +58,52 @@ const normalizeThemeHeadingSize = (value: number | undefined, fallback: string, 
   return `${value}px`;
 };
 
-export const applyThemeSettings = (theme?: ThemeSettings): void => {
+// The active VS Code theme kind, kept in sync via the extension broadcast so the
+// adaptive GitHub theme can pick its light/dark palette without re-reading it.
+let currentColorScheme: ColorScheme = 'dark';
+
+const effectiveGithubScheme = (themeId: string | undefined): ColorScheme => {
+  const normalized = typeof themeId === 'string' ? themeId.trim().toLowerCase() : '';
+  if (normalized === 'github-light') {
+    return 'light';
+  }
+  if (normalized === 'github-dark') {
+    return 'dark';
+  }
+  return currentColorScheme;
+};
+
+// Every CSS variable the GitHub theme may set, used to clear overrides cleanly
+// when switching to a non-GitHub theme.
+const githubVarNames = Object.keys(githubCssVars('dark'));
+
+// Toggles the structural-styling class and applies (or clears) the GitHub
+// surface variables. These are set inline on <html> so they win over VS Code's
+// own `--vscode-*` values; clearing them restores VS Code's defaults.
+const applyGithubThemeStyling = (themeId: string | undefined): void => {
+  const root = document.documentElement;
+  const isGithub = isGithubThemeId(themeId);
+  root.classList.toggle('meo-theme-github', isGithub);
+  if (!isGithub) {
+    root.classList.remove('meo-scheme-light', 'meo-scheme-dark');
+    for (const name of githubVarNames) {
+      root.style.removeProperty(name);
+    }
+    return;
+  }
+  const scheme = effectiveGithubScheme(themeId);
+  root.classList.toggle('meo-scheme-light', scheme === 'light');
+  root.classList.toggle('meo-scheme-dark', scheme === 'dark');
+  for (const [name, value] of Object.entries(githubCssVars(scheme))) {
+    root.style.setProperty(name, value);
+  }
+};
+
+export const applyThemeSettings = (theme?: ThemeSettings, colorScheme?: ColorScheme): void => {
+  if (colorScheme === 'light' || colorScheme === 'dark') {
+    currentColorScheme = colorScheme;
+  }
+
   let resolvedTheme: ThemeSettings;
   const editorFontWeight = resolveEditorFontWeight();
   try {
@@ -63,6 +112,16 @@ export const applyThemeSettings = (theme?: ThemeSettings): void => {
     console.error('[MEO webview] Failed to resolve theme payload, using defaults.', error);
     resolvedTheme = resolveTheme();
   }
+
+  // For GitHub themes, swap to the palette matching the effective color scheme so
+  // the adaptive `github` entry follows the active VS Code theme kind.
+  if (isGithubThemeId(resolvedTheme.id)) {
+    const scheme = effectiveGithubScheme(resolvedTheme.id);
+    const githubTheme = resolveGithubThemeForScheme(resolvedTheme.id, scheme);
+    resolvedTheme = { ...githubTheme, fonts: resolvedTheme.fonts };
+  }
+
+  applyGithubThemeStyling(resolvedTheme.id);
 
   const rootStyle = document.documentElement.style;
 

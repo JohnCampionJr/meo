@@ -14,7 +14,8 @@ import {
   getThemeSettings,
   getVimModeEnabled,
   getUseVscodeThemeForCodeBlocks,
-  getCodeBlockVscodeTheme
+  getCodeBlockVscodeTheme,
+  getColorSchemeKind
 } from '../shared/extensionConfig';
 import { openLink, resolveLocalLinkTargets, resolveWebviewImageSrc, resolveWikiLinkTargets } from '../shared/documentLinks';
 import { GitDocumentState, hashGitBaselinePayload } from '../git/documentState';
@@ -23,7 +24,7 @@ import type { GitBaselinePayload, GitBlameLineResult } from '../git/types';
 import type { ExportStyleEnvironment } from '../export/runtime';
 import type { ThemeSettings } from '../shared/themeDefaults';
 import type { RawVscodeTheme } from '../shared/vscodeTheme';
-import type { OutlinePosition } from '../shared/extensionConfig';
+import type { ColorSchemeKind, OutlinePosition } from '../shared/extensionConfig';
 
 export type EditorMode = 'live' | 'source';
 export type ExportFormat = 'html' | 'pdf';
@@ -46,6 +47,7 @@ type InitMessage = {
   outlinePosition: OutlinePosition;
   outlineVisible: boolean;
   theme: ThemeSettings;
+  colorSchemeKind: ColorSchemeKind;
   shikiCodeBlocks: boolean;
   codeTheme: RawVscodeTheme | null;
   restoreTopLine?: number;
@@ -470,6 +472,7 @@ export function createPanelSessionController(params: PanelSessionControllerParam
       outlinePosition: getOutlinePosition(),
       outlineVisible: getOutlineVisible(context),
       theme: getThemeSettings(),
+      colorSchemeKind: getColorSchemeKind(),
       shikiCodeBlocks: getUseVscodeThemeForCodeBlocks(),
       codeTheme: getCodeBlockVscodeTheme(),
       restoreTopLine: pendingRestoreTopLine ?? undefined,

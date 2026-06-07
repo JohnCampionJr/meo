@@ -1261,7 +1261,7 @@ window.addEventListener('message', (event) => {
   if (message.type === 'init') {
     acknowledgeReadyHandshake();
     withMessageErrorBoundary('init handler', () => {
-      applyThemeSettings(message.theme);
+      applyThemeSettings(message.theme, message.colorSchemeKind);
       setShikiEnabled(message.shikiCodeBlocks === true);
       setShikiTheme(message.codeTheme);
       initialMountRecoveryAttempted = false;
@@ -1297,7 +1297,7 @@ window.addEventListener('message', (event) => {
 
   if (message.type === 'themeChanged') {
     withMessageErrorBoundary('themeChanged handler', () => {
-      applyThemeSettings(message.theme);
+      applyThemeSettings(message.theme, message.colorSchemeKind);
       setShikiTheme(message.codeTheme);
     });
     return;
