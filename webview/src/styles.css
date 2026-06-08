@@ -2662,3 +2662,16 @@ body {
 .meo-theme-github .cm-editor .meo-md-html-table tr:nth-child(2n) td {
   background-color: var(--meo-gh-table-stripe);
 }
+
+/* Source view: the GitHub palette renders headings, inline code and blockquotes
+   in the foreground color for the live look, which leaves raw markdown nearly
+   monochrome when editing. Re-introduce distinct colors for just those tokens in
+   source mode (bold/italic already read via weight/style). Token colors come
+   from inheritable --meo-token-* vars, so overriding them on the source-mode
+   editor wins inside it without touching live mode. Mirrors GitHub's own
+   markdown source highlighting: blue headings, string-colored inline code. */
+.meo-theme-github .cm-editor.meo-mode-source {
+  --meo-token-heading-color: var(--meo-color-base09);
+  --meo-token-monospace-color: var(--meo-color-base08);
+  --meo-token-quote-color: var(--meo-color-base02);
+}
