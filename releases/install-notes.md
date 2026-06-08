@@ -14,8 +14,8 @@ machines until the upstream PRs land.
 
 ## Release
 
-- Page: https://github.com/JohnCampionJr/meo/releases/tag/v0.1.25
-- Direct `.vsix`: https://github.com/JohnCampionJr/meo/releases/download/v0.1.25/meo-0.1.25.vsix
+- Page: https://github.com/JohnCampionJr/meo/releases/tag/v0.1.26
+- Direct `.vsix`: https://github.com/JohnCampionJr/meo/releases/download/v0.1.26/meo-0.1.26.vsix
 
 ## Install on a machine
 
@@ -23,7 +23,7 @@ Download-then-install (the `code` CLI does not accept URLs):
 
 ```bash
 curl -L -o /tmp/meo.vsix \
-  https://github.com/JohnCampionJr/meo/releases/download/v0.1.25/meo-0.1.25.vsix \
+  https://github.com/JohnCampionJr/meo/releases/download/v0.1.26/meo-0.1.26.vsix \
   && code --install-extension /tmp/meo.vsix
 ```
 
@@ -39,7 +39,7 @@ Then **reload** VS Code. To try the features:
 (If `code` isn't on PATH: Command Palette → "Shell Command: Install 'code'
 command in PATH".)
 
-Installs as `vadimmelnicuk.meo` at version 0.1.25, above the marketplace 0.1.23,
+Installs as `vadimmelnicuk.meo` at version 0.1.26, above the marketplace 0.1.23,
 so VS Code keeps this build and won't auto-revert it.
 
 ## Update it after code changes
@@ -47,17 +47,17 @@ so VS Code keeps this build and won't auto-revert it.
 ```bash
 cd /Users/john/Git/meo
 
-# 1. bump "version" in package.json (e.g. 0.1.26) so it stays ahead of marketplace
+# 1. bump "version" in package.json (e.g. 0.1.27) so it stays ahead of marketplace
 # 2. build + package
 bun run build
 npx @vscode/vsce package           # -> meo-<version>.vsix
 
 # 3. publish a new prerelease with the new vsix
-gh release create v0.1.26 meo-0.1.26.vsix \
+gh release create v0.1.27 meo-0.1.27.vsix \
   --repo JohnCampionJr/meo \
   --target jcamp-dev \
   --prerelease \
-  --title "meo 0.1.26 — personal build" \
+  --title "meo 0.1.27 — personal build" \
   --notes "Personal build."
 ```
 
