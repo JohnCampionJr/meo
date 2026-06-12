@@ -1,6 +1,6 @@
 # meo — personal build install/update notes
 
-Local build of meo (branch `jcamp-dev`) with two opt-in features not yet in the
+Local build of meo (branch `jcamp-dev`) with opt-in features not yet in the
 marketplace build:
 
 - **VS Code theme for code blocks** — `markdownEditorOptimized.codeBlocks.useVscodeTheme`
@@ -8,14 +8,16 @@ marketplace build:
   "GitHub Dark") that renders markdown in GitHub styling and follows VS Code's
   light/dark setting. Forced light/dark also highlights code blocks with a
   matching light/dark VS Code theme.
+- **Line wrap toggle** — a toolbar button (and `markdownEditorOptimized.lineWrap.enabled`
+  setting) to turn editor line wrapping on/off. Wrapping stays on by default.
 
 Distributed via a prerelease on the fork so it can be installed on multiple
 machines until the upstream PRs land.
 
 ## Release
 
-- Page: https://github.com/JohnCampionJr/meo/releases/tag/v0.1.26
-- Direct `.vsix`: https://github.com/JohnCampionJr/meo/releases/download/v0.1.26/meo-0.1.26.vsix
+- Page: https://github.com/JohnCampionJr/meo/releases/tag/v0.1.27
+- Direct `.vsix`: https://github.com/JohnCampionJr/meo/releases/download/v0.1.27/meo-0.1.27.vsix
 
 ## Install on a machine
 
@@ -23,7 +25,7 @@ Download-then-install (the `code` CLI does not accept URLs):
 
 ```bash
 curl -L -o /tmp/meo.vsix \
-  https://github.com/JohnCampionJr/meo/releases/download/v0.1.26/meo-0.1.26.vsix \
+  https://github.com/JohnCampionJr/meo/releases/download/v0.1.27/meo-0.1.27.vsix \
   && code --install-extension /tmp/meo.vsix
 ```
 
@@ -39,7 +41,7 @@ Then **reload** VS Code. To try the features:
 (If `code` isn't on PATH: Command Palette → "Shell Command: Install 'code'
 command in PATH".)
 
-Installs as `vadimmelnicuk.meo` at version 0.1.26, above the marketplace 0.1.23,
+Installs as `vadimmelnicuk.meo` at version 0.1.27, above the marketplace 0.1.23,
 so VS Code keeps this build and won't auto-revert it.
 
 ## Update it after code changes
@@ -47,17 +49,17 @@ so VS Code keeps this build and won't auto-revert it.
 ```bash
 cd /Users/john/Git/meo
 
-# 1. bump "version" in package.json (e.g. 0.1.27) so it stays ahead of marketplace
+# 1. bump "version" in package.json (e.g. 0.1.28) so it stays ahead of marketplace
 # 2. build + package
 bun run build
 npx @vscode/vsce package           # -> meo-<version>.vsix
 
 # 3. publish a new prerelease with the new vsix
-gh release create v0.1.27 meo-0.1.27.vsix \
+gh release create v0.1.28 meo-0.1.28.vsix \
   --repo JohnCampionJr/meo \
   --target jcamp-dev \
   --prerelease \
-  --title "meo 0.1.27 — personal build" \
+  --title "meo 0.1.28 — personal build" \
   --notes "Personal build."
 ```
 

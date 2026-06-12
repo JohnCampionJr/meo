@@ -1,4 +1,4 @@
-import { createElement, Heading, Heading1, Heading2, Heading3, Heading4, Heading5, Heading6, List, ListOrdered, ListTodo, ListTree, Hash, Code, Terminal, Quote, Minus, Table2, Link, Brackets, Image, Bold, Italic, Strikethrough, Search, Share, GitCompare } from 'lucide';
+import { createElement, Heading, Heading1, Heading2, Heading3, Heading4, Heading5, Heading6, List, ListOrdered, ListTodo, ListTree, Hash, Code, Terminal, Quote, Minus, Table2, Link, Brackets, Image, Bold, Italic, Strikethrough, Search, Share, GitCompare, WrapText } from 'lucide';
 import { setImageSrcResolver, initializeImageHandling, resolveImageSrc, settleImageSrcRequest, handleSavedImagePath, handleImagePaste } from './helpers/images';
 import { createGitClient } from './helpers/gitClient';
 import { createOutlineController } from './helpers/outline';
@@ -149,6 +149,7 @@ let vimModeEnabled = false;
 let lineNumbersVisible = true;
 let gitChangesGutterVisible = true;
 let gitDiffLineHighlightsEnabled = true;
+let lineWrapEnabled = true;
 
 const outlineBtn = document.createElement('button');
 outlineBtn.type = 'button';
@@ -171,6 +172,13 @@ gitChangesGutterBtn.dataset.action = 'gitChangesGutter';
 gitChangesGutterBtn.title = 'Hide Git Changes Gutter';
 gitChangesGutterBtn.appendChild(createElement(GitCompare, { width: 18, height: 18 }));
 
+const lineWrapBtn = document.createElement('button');
+lineWrapBtn.type = 'button';
+lineWrapBtn.className = 'format-button toggle-button is-active';
+lineWrapBtn.dataset.action = 'lineWrap';
+lineWrapBtn.title = 'Disable Line Wrap';
+lineWrapBtn.appendChild(createElement(WrapText, { width: 18, height: 18 }));
+
 const updateLineNumbersUI = () => {
   lineNumbersBtn.classList.toggle('is-active', lineNumbersVisible);
   lineNumbersBtn.setAttribute('aria-pressed', lineNumbersVisible ? 'true' : 'false');
@@ -181,6 +189,12 @@ const updateGitChangesGutterUI = () => {
   gitChangesGutterBtn.classList.toggle('is-active', gitChangesGutterVisible);
   gitChangesGutterBtn.setAttribute('aria-pressed', gitChangesGutterVisible ? 'true' : 'false');
   gitChangesGutterBtn.title = gitChangesGutterVisible ? 'Hide Git Changes' : 'Show Git Changes';
+};
+
+const updateLineWrapUI = () => {
+  lineWrapBtn.classList.toggle('is-active', lineWrapEnabled);
+  lineWrapBtn.setAttribute('aria-pressed', lineWrapEnabled ? 'true' : 'false');
+  lineWrapBtn.title = lineWrapEnabled ? 'Disable Line Wrap' : 'Enable Line Wrap';
 };
 
 const syncGitDiffLineHighlights = () => {
@@ -220,6 +234,19 @@ const setGitChangesGutterVisible = (visible, { post = true } = {}) => {
   }
 };
 
+const setLineWrapEnabled = (enabled, { post = true } = {}) => {
+  const nextEnabled = enabled !== false;
+  const changed = nextEnabled !== lineWrapEnabled;
+  if (changed) {
+    lineWrapEnabled = nextEnabled;
+    editor?.setLineWrap(lineWrapEnabled);
+  }
+  updateLineWrapUI();
+  if (post && changed) {
+    vscode.postMessage({ type: 'setLineWrap', enabled: lineWrapEnabled });
+  }
+};
+
 const setOutlineVisible = (visible, { post = true } = {}) => {
   const nextVisible = visible === true;
   const changed = nextVisible !== outlineController.isVisible();
@@ -244,6 +271,10 @@ const toggleLineNumbers = () => {
 
 const toggleGitChangesGutter = () => {
   setGitChangesGutterVisible(!gitChangesGutterVisible);
+};
+
+const toggleLineWrap = () => {
+  setLineWrapEnabled(!lineWrapEnabled);
 };
 
 const separator = document.createElement('div');
@@ -416,7 +447,7 @@ const exportWrapper = document.createElement('div');
 exportWrapper.className = 'export-wrapper';
 exportWrapper.append(exportBtn, exportDropdownWrapper);
 
-rightGroup.append(outlineBtn, findToggleBtn, lineNumbersBtn, gitChangesGutterBtn, exportWrapper);
+rightGroup.append(outlineBtn, findToggleBtn, lineNumbersBtn, gitChangesGutterBtn, lineWrapBtn, exportWrapper);
 
 const modeGroup = document.createElement('div');
 modeGroup.className = 'mode-group';
@@ -1090,6 +1121,7 @@ const mountInitialEditor = async () => {
       initialLineNumbers: lineNumbersVisible,
       initialGitGutter: gitChangesGutterVisible,
       initialVimMode: vimModeEnabled,
+      initialLineWrap: lineWrapEnabled,
       onApplyChanges: queueChanges,
       onOpenLink: (href: string) => {
         vscode.postMessage({ type: 'openLink', href });
@@ -1211,6 +1243,9 @@ const handleInit = (message: any) => {
   }
   if (typeof message.vimMode === 'boolean') {
     setVimModeEnabled(message.vimMode);
+  }
+  if (typeof message.lineWrap === 'boolean') {
+    setLineWrapEnabled(message.lineWrap, { post: false });
   }
   if (message.findOptions && typeof message.findOptions === 'object') {
     findPanelController.setSearchOptions(message.findOptions);
@@ -1424,6 +1459,11 @@ window.addEventListener('message', (event) => {
 
   if (message.type === 'gitChangesGutterChanged') {
     setGitChangesGutterVisible(message.enabled, { post: false });
+    return;
+  }
+
+  if (message.type === 'lineWrapChanged') {
+    setLineWrapEnabled(message.enabled, { post: false });
     return;
   }
 
@@ -1722,6 +1762,7 @@ outlineBtn.addEventListener('click', () => {
 });
 lineNumbersBtn.addEventListener('click', toggleLineNumbers);
 gitChangesGutterBtn.addEventListener('click', toggleGitChangesGutter);
+lineWrapBtn.addEventListener('click', toggleLineWrap);
 
 persistModeState();
 vscode.postMessage({ type: 'setMode', mode: currentMode });

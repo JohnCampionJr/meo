@@ -36,6 +36,7 @@ import {
   LINE_NUMBERS_SETTING_KEY,
   OUTLINE_VISIBLE_KEY,
   VIM_MODE_SETTING_KEY,
+  LINE_WRAP_SETTING_KEY,
   CODE_BLOCKS_VSCODE_THEME_SETTING_KEY,
   getUseVscodeThemeForCodeBlocks,
   getCodeBlockVscodeTheme,
@@ -52,6 +53,7 @@ import {
   getOutlineVisible,
   getThemeSettings,
   getVimModeEnabled,
+  getLineWrapEnabled,
   isMarkdownDocumentPath,
   migrateLegacyToggleSettings,
   resetThemeSettingsToDefault
@@ -542,6 +544,10 @@ class MarkdownWebviewProvider implements vscode.CustomTextEditorProvider {
 
     if (event.affectsConfiguration(`${EXTENSION_CONFIG_SECTION}.${VIM_MODE_SETTING_KEY}`)) {
       this.broadcast({ type: 'vimModeChanged', enabled: getVimModeEnabled(this.context) });
+    }
+
+    if (event.affectsConfiguration(`${EXTENSION_CONFIG_SECTION}.${LINE_WRAP_SETTING_KEY}`)) {
+      this.broadcast({ type: 'lineWrapChanged', enabled: getLineWrapEnabled(this.context) });
     }
 
     if (event.affectsConfiguration(`${EXTENSION_CONFIG_SECTION}.outline.position`)) {

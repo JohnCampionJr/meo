@@ -15,6 +15,7 @@ export const LINE_NUMBERS_SETTING_KEY = 'lineNumbers.visible';
 export const GIT_CHANGES_GUTTER_SETTING_KEY = 'gitChanges.visible';
 export const GIT_DIFF_LINE_HIGHLIGHTS_SETTING_KEY = 'gitChanges.lineHighlights';
 export const VIM_MODE_SETTING_KEY = 'vimMode.enabled';
+export const LINE_WRAP_SETTING_KEY = 'lineWrap.enabled';
 export const CODE_BLOCKS_VSCODE_THEME_SETTING_KEY = 'codeBlocks.useVscodeTheme';
 export const REMEMBER_POSITION_LINES_SETTING_KEY = 'rememberPosition.lines';
 export const LINE_NUMBERS_LEGACY_SETTING_KEY = 'lineNumbers.enabled';
@@ -25,6 +26,7 @@ export const GIT_CHANGES_GUTTER_LEGACY_SETTING_KEY = 'gitChangesGutter.enabled';
 export const LINE_NUMBERS_KEY = 'lineNumbersEnabled';
 export const GIT_CHANGES_GUTTER_KEY = 'gitChangesGutterEnabled';
 export const VIM_MODE_KEY = 'vimModeEnabled';
+export const LINE_WRAP_KEY = 'lineWrapEnabled';
 export const OUTLINE_VISIBLE_KEY = 'outlineVisible';
 export const MARKDOWN_FILE_EXTENSIONS = ['.md', '.markdown', '.mdx', '.mdc'] as const;
 
@@ -76,6 +78,10 @@ export function getGitDiffLineHighlightsEnabled(): boolean {
 
 export function getVimModeEnabled(context: vscode.ExtensionContext): boolean {
   return getToggleSettingValue(context, VIM_MODE_SETTING_KEY, VIM_MODE_KEY, [], false);
+}
+
+export function getLineWrapEnabled(context: vscode.ExtensionContext): boolean {
+  return getToggleSettingValue(context, LINE_WRAP_SETTING_KEY, LINE_WRAP_KEY);
 }
 
 export function getUseVscodeThemeForCodeBlocks(): boolean {
@@ -167,6 +173,7 @@ export function withMarkdownExtensions(basePath: string, preferExtensionlessFirs
 export async function migrateLegacyToggleSettings(context: vscode.ExtensionContext): Promise<void> {
   await migrateLegacyToggleSetting(context, LINE_NUMBERS_SETTING_KEY, LINE_NUMBERS_KEY);
   await migrateLegacyToggleSetting(context, GIT_CHANGES_GUTTER_SETTING_KEY, GIT_CHANGES_GUTTER_KEY);
+  await migrateLegacyToggleSetting(context, LINE_WRAP_SETTING_KEY, LINE_WRAP_KEY);
 }
 
 export async function resetThemeSettingsToDefault(): Promise<void> {

@@ -156,7 +156,8 @@ export function createEditor({
   initialTopLineOffset = 0,
   initialLineNumbers = true,
   initialGitGutter = true,
-  initialVimMode = false
+  initialVimMode = false,
+  initialLineWrap = true
 }) {
   // VS Code webviews can hit cross-origin window access issues in the EditContext path.
   // Disable it explicitly for stability in embedded Chromium.
@@ -165,10 +166,12 @@ export function createEditor({
   const modeCompartment = new Compartment();
   const gitGutterCompartment = new Compartment();
   const vimCompartment = new Compartment();
+  const lineWrapCompartment = new Compartment();
   const startMode = initialMode === 'live' ? 'live' : 'source';
   let lineNumbersVisible = initialLineNumbers !== false;
   let gitGutterVisible = initialGitGutter !== false;
   let vimModeEnabled = initialVimMode === true;
+  let lineWrapEnabled = initialLineWrap !== false;
   let applyingExternal = false;
   let capturedPointerId = null;
   let inlineCodeClick = null;
@@ -1122,7 +1125,7 @@ export function createEditor({
       highlightActiveLineGutter(),
       highlightActiveLine(),
       shikiCodeHighlight,
-      EditorView.lineWrapping,
+      lineWrapCompartment.of(lineWrapEnabled ? EditorView.lineWrapping : []),
       scrollPastEnd(),
       EditorView.domEventHandlers({
         pointerdown(event, view) {
@@ -1582,6 +1585,16 @@ export function createEditor({
       vimModeEnabled = nextEnabled;
       view.dispatch({
         effects: vimCompartment.reconfigure(vimExtensionsForState())
+      });
+    },
+    setLineWrap(enabled) {
+      const nextEnabled = enabled !== false;
+      if (nextEnabled === lineWrapEnabled) {
+        return;
+      }
+      lineWrapEnabled = nextEnabled;
+      view.dispatch({
+        effects: lineWrapCompartment.reconfigure(lineWrapEnabled ? EditorView.lineWrapping : [])
       });
     },
     insertFormat(action, level) {

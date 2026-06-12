@@ -5,8 +5,10 @@ import {
   EXTENSION_CONFIG_SECTION,
   LINE_NUMBERS_SETTING_KEY,
   GIT_CHANGES_GUTTER_SETTING_KEY,
+  LINE_WRAP_SETTING_KEY,
   getLineNumbersEnabled,
   getGitChangesGutterEnabled,
+  getLineWrapEnabled,
   getGitDiffLineHighlightsEnabled,
   getOutlinePosition,
   getOutlineVisible,
@@ -43,6 +45,7 @@ type InitMessage = {
   gitChangesGutter: boolean;
   gitDiffLineHighlights: boolean;
   vimMode: boolean;
+  lineWrap: boolean;
   findOptions: FindOptions;
   outlinePosition: OutlinePosition;
   outlineVisible: boolean;
@@ -154,6 +157,12 @@ type SetGitChangesGutterMessage = {
   enabled?: boolean;
 };
 
+type SetLineWrapMessage = {
+  type: 'setLineWrap';
+  visible?: boolean;
+  enabled?: boolean;
+};
+
 type SetOutlineVisibleMessage = {
   type: 'setOutlineVisible';
   visible: boolean;
@@ -250,6 +259,7 @@ type WebviewMessage =
   | SetModeMessage
   | SetLineNumbersMessage
   | SetGitChangesGutterMessage
+  | SetLineWrapMessage
   | SetOutlineVisibleMessage
   | SetFindOptionsMessage
   | ViewPositionChangedMessage
@@ -468,6 +478,7 @@ export function createPanelSessionController(params: PanelSessionControllerParam
       gitChangesGutter: getGitChangesGutterEnabled(context),
       gitDiffLineHighlights: getGitDiffLineHighlightsEnabled(),
       vimMode: getVimModeEnabled(context),
+      lineWrap: getLineWrapEnabled(context),
       findOptions: getFindOptions(),
       outlinePosition: getOutlinePosition(),
       outlineVisible: getOutlineVisible(context),
@@ -846,6 +857,16 @@ export function createPanelSessionController(params: PanelSessionControllerParam
         await vscode.workspace
           .getConfiguration(EXTENSION_CONFIG_SECTION)
           .update(GIT_CHANGES_GUTTER_SETTING_KEY, visible, vscode.ConfigurationTarget.Global);
+        return;
+      }
+      case 'setLineWrap': {
+        const enabled = raw.enabled ?? raw.visible;
+        if (typeof enabled !== 'boolean') {
+          return;
+        }
+        await vscode.workspace
+          .getConfiguration(EXTENSION_CONFIG_SECTION)
+          .update(LINE_WRAP_SETTING_KEY, enabled, vscode.ConfigurationTarget.Global);
         return;
       }
       case 'setOutlineVisible':
